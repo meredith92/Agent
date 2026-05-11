@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Visual Inspection Agent</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .row {
+      margin-bottom: 20px;
+    }
+    .images {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .card {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 8px;
+      width: 30%;
+    }
+    img {
+      max-width: 100%;
+      border: 1px solid #ccc;
+    }
+    pre {
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+    button {
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Geometry-Aware Quality Inspection Agent</h1>
+
+  <div class="row">
+    <input type="file" id="fileInput" />
+    <button onclick="runInspect()">Inspect</button>
+  </div>
+
+  <div class="row">
+    <h3>Decision</h3>
+    <pre id="decisionBox">No result yet.</pre>
+  </div>
+
+  <div class="row">
+    <h3>Features</h3>
+    <pre id="featuresBox">No result yet.</pre>
+  </div>
+
+  <div class="images">
+    <div class="card">
+      <h3>Original</h3>
+      <img id="originalImg" />
+    </div>
+    <div class="card">
+      <h3>Mask</h3>
+      <img id="maskImg" />
+    </div>
+    <div class="card">
+      <h3>Overlay</h3>
+      <img id="overlayImg" />
+    </div>
+  </div>
+
+  <script>
+    async function runInspect() {
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files.length) {
+        alert("Please choose an image first.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      const res = await fetch("/inspect", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await res.json();
+
+      document.getElementById("decisionBox").textContent =
+        JSON.stringify(data.decision, null, 2);
+
+      document.getElementById("featuresBox").textContent =
+        JSON.stringify(data.features, null, 2);
+
+      document.getElementById("originalImg").src = data.artifacts.original_url + "?t=" + new Date().getTime();
+      document.getElementById("maskImg").src = data.artifacts.mask_url + "?t=" + new Date().getTime();
+      document.getElementById("overlayImg").src = data.artifacts.overlay_url + "?t=" + new Date().getTime();
+    }
+  </script>
+</body>
+</html>
